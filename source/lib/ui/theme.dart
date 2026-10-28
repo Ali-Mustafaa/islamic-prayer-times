@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
@@ -13,16 +14,137 @@ class AppColors {
   static const joy = Color(0xFF2E9E6A);
   static const worship = Color(0xFFC08A2A);
 
+  // Tinted glass: translucent so the background glows through.
   static const heroGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF9E2A8E), Color(0xFF6A1766), Color(0xFF4A0F48)],
+    colors: [Color(0xCC9E2A8E), Color(0xB86A1766), Color(0xC44A0F48)],
   );
   static const cardGradient = LinearGradient(
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
-    colors: [Color(0xFF8A2387), Color(0xFFC2457F)],
+    colors: [Color(0xC28A2387), Color(0xB3C2457F)],
   );
+}
+
+/// Glass fill and edge colours for plain (untinted) surfaces.
+Color glassFill(bool dark) => dark ? Colors.white.withValues(alpha: 0.07) : Colors.white.withValues(alpha: 0.55);
+Color glassEdge(bool dark) => dark ? Colors.white.withValues(alpha: 0.14) : Colors.white.withValues(alpha: 0.85);
+
+/// Soft glowing blobs behind every screen; the glass surfaces blur and tint them.
+class GlassBackground extends StatelessWidget {
+  final bool dark;
+  final Widget child;
+  const GlassBackground({super.key, required this.dark, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget blob(Alignment at, double size, Color c) => Align(
+          alignment: at,
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(colors: [c, c.withValues(alpha: 0)]),
+            ),
+          ),
+        );
+    final a = dark ? 0.55 : 0.45;
+    return Stack(children: [
+      Positioned.fill(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: dark
+                  ? const [Color(0xFF1C0B1F), Color(0xFF0E0712), Color(0xFF170A1A)]
+                  : const [Color(0xFFF6E9F4), Color(0xFFFBF5FA), Color(0xFFF1E4F3)],
+            ),
+          ),
+        ),
+      ),
+      Positioned.fill(
+        child: IgnorePointer(
+          child: Stack(children: [
+            blob(const Alignment(-1.3, -1.05), 380, const Color(0xFFB0379F).withValues(alpha: a)),
+            blob(const Alignment(1.4, -0.35), 320, const Color(0xFFE0609A).withValues(alpha: a * 0.8)),
+            blob(const Alignment(-1.2, 0.55), 300, const Color(0xFF7B3FC4).withValues(alpha: a * 0.7)),
+            blob(const Alignment(1.3, 1.15), 360, const Color(0xFFD9A441).withValues(alpha: a * 0.45)),
+          ]),
+        ),
+      ),
+      child,
+    ]);
+  }
+}
+
+/// A frosted glass panel: blurs what's behind it, with a bright rim like
+/// light catching the edge. Pass [gradient] for tinted (purple) glass.
+class Glass extends StatelessWidget {
+  final Widget child;
+  final double radius;
+  final Gradient? gradient;
+  final EdgeInsetsGeometry? padding;
+  final double blur;
+  final double? height, width;
+  const Glass({
+    super.key,
+    required this.child,
+    this.radius = 22,
+    this.gradient,
+    this.padding,
+    this.blur = 18,
+    this.height,
+    this.width,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final r = BorderRadius.circular(radius);
+    final tinted = gradient != null;
+    return Container(
+      height: height,
+      width: width,
+      decoration: BoxDecoration(
+        borderRadius: r,
+        boxShadow: [
+          BoxShadow(
+            color: (tinted ? AppColors.primary : Colors.black).withValues(alpha: tinted ? 0.28 : (dark ? 0.3 : 0.06)),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: r,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(
+              borderRadius: r,
+              color: tinted ? null : glassFill(dark),
+              gradient: gradient,
+              border: Border.all(color: tinted ? Colors.white.withValues(alpha: 0.28) : glassEdge(dark), width: 1.2),
+            ),
+            foregroundDecoration: BoxDecoration(
+              borderRadius: r,
+              // the sheen across the top of the glass
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.center,
+                colors: [Colors.white.withValues(alpha: tinted ? 0.16 : (dark ? 0.06 : 0.3)), Colors.white.withValues(alpha: 0)],
+              ),
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 ThemeData buildTheme(bool dark) {
@@ -36,7 +158,9 @@ ThemeData buildTheme(bool dark) {
     useMaterial3: true,
     colorScheme: scheme,
     fontFamily: 'Cairo',
-    scaffoldBackgroundColor: dark ? AppColors.darkBg : AppColors.lightBg,
+    // the GlassBackground behind the navigator shows through every screen
+    scaffoldBackgroundColor: Colors.transparent,
+    canvasColor: dark ? AppColors.darkBg : AppColors.lightBg,
     appBarTheme: AppBarTheme(
       backgroundColor: Colors.transparent,
       elevation: 0,
@@ -50,10 +174,14 @@ ThemeData buildTheme(bool dark) {
     ),
     cardTheme: CardThemeData(
       elevation: 0,
-      color: scheme.surface,
+      color: glassFill(dark),
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: glassEdge(dark), width: 1.2),
+      ),
     ),
+    bottomSheetTheme: BottomSheetThemeData(backgroundColor: dark ? AppColors.darkCard : AppColors.lightBg),
   );
 }
 
@@ -135,15 +263,10 @@ class ToolCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      child: Glass(
         height: 120,
-        decoration: BoxDecoration(
-          gradient: AppColors.cardGradient,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(color: AppColors.primary.withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 8)),
-          ],
-        ),
+        radius: 20,
+        gradient: AppColors.cardGradient,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         child: Row(
           children: [

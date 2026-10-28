@@ -64,6 +64,7 @@ class SalatiApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
+      builder: (context, child) => GlassBackground(dark: s.darkMode, child: child!),
       home: const Shell(),
     );
   }
@@ -118,46 +119,51 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       body: IndexedStack(index: _tab, children: pages),
+      extendBody: true, // content scrolls on under the floating glass bar
       bottomNavigationBar: SafeArea(
-        child: Container(
-          margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          decoration: BoxDecoration(
-            color: scheme.surface,
-            borderRadius: BorderRadius.circular(26),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 20)],
-          ),
-          child: Row(
-            children: [
-              for (var i = 0; i < items.length; i++)
-                Expanded(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(20),
-                    onTap: () => setState(() => _tab = i),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(items[i].$1,
-                            color: i == _tab ? scheme.primary : scheme.onSurface.withValues(alpha: 0.35)),
-                        const SizedBox(height: 2),
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          height: 5,
-                          width: i == _tab ? 14 : 0,
-                          decoration: BoxDecoration(
-                            color: scheme.primary,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                        Text(items[i].$2,
-                            style: TextStyle(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+          child: Glass(
+            radius: 28,
+            blur: 24,
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  Expanded(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: () => setState(() => _tab = i),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              items[i].$1,
+                              color: i == _tab ? scheme.primary : scheme.onSurface.withValues(alpha: 0.35),
+                            ),
+                            const SizedBox(height: 2),
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              height: 5,
+                              width: i == _tab ? 14 : 0,
+                              decoration: BoxDecoration(color: scheme.primary, borderRadius: BorderRadius.circular(4)),
+                            ),
+                            Text(
+                              items[i].$2,
+                              style: TextStyle(
                                 fontSize: 10.5,
-                                color: i == _tab ? scheme.primary : scheme.onSurface.withValues(alpha: 0.45))),
-                      ]),
+                                color: i == _tab ? scheme.primary : scheme.onSurface.withValues(alpha: 0.45),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

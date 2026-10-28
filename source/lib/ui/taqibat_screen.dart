@@ -178,9 +178,9 @@ class _TasbihZahraState extends State<TasbihZahra> {
     final cur = _finished ? null : _stages[_stage];
     return GestureDetector(
       onTap: _tap,
-      child: Container(
+      child: Glass(
         padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(gradient: AppColors.heroGradient, borderRadius: BorderRadius.circular(22)),
+        gradient: AppColors.heroGradient,
         child: Column(children: [
           Row(children: [
             Text(tr('tasbihZahra', ar), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16)),

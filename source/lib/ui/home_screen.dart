@@ -88,7 +88,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 110),
         children: [
           Center(
             child: Column(children: [
@@ -170,14 +170,9 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final left = nextAt.difference(now);
-    return Container(
+    return Glass(
       height: 170,
-      decoration: BoxDecoration(
-        gradient: AppColors.heroGradient,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 22, offset: const Offset(0, 10))],
-      ),
-      clipBehavior: Clip.antiAlias,
+      gradient: AppColors.heroGradient,
       child: Stack(children: [
         Positioned(
           left: 0,
@@ -356,10 +351,11 @@ class _MiniDocCard extends StatelessWidget {
         padding: const EdgeInsetsDirectional.only(end: 10),
         child: GestureDetector(
           onTap: onTap,
-          child: Container(
+          child: Glass(
             width: 150,
+            radius: 18,
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(gradient: AppColors.cardGradient, borderRadius: BorderRadius.circular(18)),
+            gradient: AppColors.cardGradient,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Icon(doc.kind == 'ziyara' ? Icons.mosque_rounded : Icons.auto_stories_rounded, color: Colors.white70, size: 20),
               const Spacer(),

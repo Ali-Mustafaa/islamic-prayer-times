@@ -51,7 +51,7 @@ class SettingsScreen extends StatelessWidget {
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 30),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
         children: [
           Center(child: Text(tr('settings', ar), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800))),
           SectionTitle(tr('azan', ar)),

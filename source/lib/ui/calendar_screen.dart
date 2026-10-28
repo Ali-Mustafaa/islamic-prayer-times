@@ -56,11 +56,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
         children: [
-          Container(
+          Glass(
             padding: const EdgeInsets.fromLTRB(8, 10, 8, 14),
-            decoration: BoxDecoration(gradient: AppColors.heroGradient, borderRadius: BorderRadius.circular(22)),
+            gradient: AppColors.heroGradient,
             child: Column(children: [
               Row(children: [
                 IconButton(onPressed: () => _shift(-1), icon: const Icon(Icons.chevron_left_rounded, color: Colors.white)),

@@ -22,7 +22,7 @@ class ToolsScreen extends StatelessWidget {
     void go(Widget w) => Navigator.push(context, MaterialPageRoute(builder: (_) => w));
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 110),
         children: [
           Center(child: Text(tr('tools', ar), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800))),
           const SizedBox(height: 16),

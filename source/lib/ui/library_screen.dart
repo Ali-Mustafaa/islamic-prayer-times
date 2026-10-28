@@ -81,7 +81,7 @@ class _DocList extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     if (docs.isEmpty) return Center(child: Text(tr('empty', ar)));
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
       itemCount: docs.length,
       separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (context, i) {
