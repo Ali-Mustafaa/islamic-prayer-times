@@ -1,0 +1,7 @@
+# Built app (share via Downloads/releases, not git)
+*.apk
+*.aab
+
+# Python caches from content_build scripts
+__pycache__/
+*.pyc
